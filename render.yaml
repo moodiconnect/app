@@ -1,0 +1,40 @@
+# Render Blueprint for the Node server only. The database is Supabase (see DEPLOY.md). Confirm plan names in Render before applying.
+# A persistent disk is required for private selfie/proof-image storage and needs a paid web plan.
+services:
+  - type: web
+    name: moodi-connect
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --omit=dev
+    preDeployCommand: npm run db:init
+    startCommand: npm start
+    healthCheckPath: /healthz
+    disk:
+      name: private-uploads
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: TRUST_PROXY
+        value: "true"
+      - key: PG_SSL
+        value: "true"
+      - key: PG_SSL_CA
+        sync: false
+      - key: PRIVATE_UPLOAD_DIR
+        value: /var/data/uploads
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: DATABASE_URL
+        sync: false
+      - key: ADMIN_USERNAME
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: CAMPUS_LATITUDE
+        sync: false
+      - key: CAMPUS_LONGITUDE
+        sync: false
+      - key: GEOFENCE_RADIUS_METRES
+        value: "500"
